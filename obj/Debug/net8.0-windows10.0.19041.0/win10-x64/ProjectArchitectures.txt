@@ -1,1 +1,1 @@
-D:\Uni\2nd year\OOP\Lab01\Lab01.csproj;x64
+C:\Users\Chupakabra)))\source\repos\mini_excel\Lab01.csproj;x64

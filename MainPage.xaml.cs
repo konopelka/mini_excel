@@ -1,9 +1,16 @@
-﻿namespace Lab01
+﻿using System.Text.Json;
+#if WINDOWS
+using Windows.Storage;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
+#endif
+
+namespace Lab01
 {
     public partial class MainPage : ContentPage
     {
         int CountColumn = 20; // кількість стовпчиків (A to Z)
-        int CountRow = 21; // кількість рядків
+        int CountRow = 50; // кількість рядків
         private Dictionary<string, string> cellFormulas = new Dictionary<string, string>(); // Словник для зберігання виразів
         public MainPage()
         {
@@ -201,6 +208,68 @@
             }
         }
 
+        private async void SaveButton_Clicked(object sender, EventArgs e)
+        {
+            // 1) Зібрати дані для збереження (тільки непорожні формули)
+            var dataToSave = cellFormulas
+                .Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
+                .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.OrdinalIgnoreCase);
+
+            // 2) Серіалізувати в JSON
+            string jsonString;
+            try
+            {
+                var options = new JsonSerializerOptions { WriteIndented = true };
+                jsonString = JsonSerializer.Serialize(dataToSave, options);
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Помилка", $"Не вдалося серіалізувати дані: {ex.Message}", "OK");
+                return;
+            }
+
+#if WINDOWS
+            // 3) Windows: показати діалог "Зберегти як..."
+            try
+            {
+                var savePicker = new FileSavePicker
+                {
+                    SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                    SuggestedFileName = "MyExcelTable"
+                };
+
+                savePicker.FileTypeChoices.Add("JSON file", new List<string> { ".json" });
+
+                var mauiWindow = Application.Current?.Windows.FirstOrDefault();
+                var platformWindow = mauiWindow?.Handler?.PlatformView as Microsoft.UI.Xaml.Window;
+                if (platformWindow == null)
+                    throw new InvalidOperationException("Не вдалося отримати вікно програми.");
+
+                var hwnd = WindowNative.GetWindowHandle(platformWindow);
+                InitializeWithWindow.Initialize(savePicker, hwnd);
+
+                StorageFile file = await savePicker.PickSaveFileAsync();
+                if (file == null) return; // користувач натиснув Cancel
+
+                await FileIO.WriteTextAsync(file, jsonString);
+                await DisplayAlert("Успіх", $"Файл збережено:\n{file.Path}", "OK");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Помилка збереження (Windows)", ex.Message, "OK");
+            }
+#else
+            File.WriteAllText(Path.Combine(FileSystem.AppDataDirectory,"MyExcelTable.json"), jsonString);
+            await DisplayAlert("OK","Збережено","OK");
+#endif
+        }
+
+
+        private void ReadButton_Clicked(object sender, EventArgs e)
+        {
+            // Обробка кнопки "Прочитати"
+        }
+
         private async void ExitButton_Clicked(object sender, EventArgs e)
         {
             bool answer = await DisplayAlert("Підтвердження", "Ви дійсно хочете вийти ? ", "Так", "Ні");
@@ -211,7 +280,7 @@
         }
         private async void HelpButton_Clicked(object sender, EventArgs e)
         {
-            await DisplayAlert("Довідка", "Лабораторна робота 1(Варіант 23)\nСтудента Чеберяка Олександра\nДоступні операції:\nАрифметичні: +, -, *, /, ^, mod, dіv\nЛогічні: =, <, >, not", "OK");
+            await DisplayAlert("Довідка", "Лабораторна робота 1\nСтудентки Штаюри Марії\nВаріант 23. Доступні операції:\nАрифметичні: +, -, *, /, ^, mod, dіv\nЛогічні: =, <, >, not", "OK");
         }
         private void DeleteRowButton_Clicked(object sender, EventArgs e)
         {

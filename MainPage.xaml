@@ -19,6 +19,8 @@
         <StackLayout Orientation="Horizontal">
             <Label Text=" Режим обчислення: " VerticalOptions="Center" />
             <Switch x:Name="CalculateSwitch" Toggled="CalculateSwitch_Toggled" />
+            <Button Text="Зберегти" Clicked="SaveButton_Clicked" BackgroundColor="Green" />
+            <Button Text="Прочитати" Clicked="ReadButton_Clicked" BackgroundColor="Green" />
             <Button Text="Видалити рядок" Clicked="DeleteRowButton_Clicked" BackgroundColor="Green" />
             <Button Text="Додати рядок" Clicked="AddRowButton_Clicked" BackgroundColor="Green" />
             <Button Text="Додати стовпчик" Clicked="AddColumnButton_Clicked" BackgroundColor="Green" />

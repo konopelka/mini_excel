@@ -1,6 +1,0 @@
-D:\Uni\2nd year\OOP\Lab01\obj\Debug\net8.0-ios\iossimulator-x64\Lab01Lexer.cs
-D:\Uni\2nd year\OOP\Lab01\obj\Debug\net8.0-ios\iossimulator-x64\Lab01Parser.cs
-D:\Uni\2nd year\OOP\Lab01\obj\Debug\net8.0-ios\iossimulator-x64\Lab01Listener.cs
-D:\Uni\2nd year\OOP\Lab01\obj\Debug\net8.0-ios\iossimulator-x64\Lab01BaseListener.cs
-D:\Uni\2nd year\OOP\Lab01\obj\Debug\net8.0-ios\iossimulator-x64\Lab01Visitor.cs
-D:\Uni\2nd year\OOP\Lab01\obj\Debug\net8.0-ios\iossimulator-x64\Lab01BaseVisitor.cs
